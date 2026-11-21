@@ -7,6 +7,11 @@ nav: true
 nav_order: 5
 ---
 
+# Projects (Sep 2024--present)
+As an assistant professor at Sookmyung Women's University, I have participated in the following projects:
+
+- 자율차 등 첨단차 사이버보안 관리방안 연구 용역 (Research on Cybersecurity Management Measures for Autonomous and Other Advanced Vehicles), 한국교통안전공단 자동차안전연구원 (KATRI), Nov 2026--Dec 2026
+
 # Projects (2023--Aug 2024)
 As a postdoctoral research associate, I have been participated in the following projects:
 
