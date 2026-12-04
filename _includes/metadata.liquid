@@ -41,37 +41,84 @@
     {{ title }}
   {% endif %}
 </title>
-<meta name="author" content="{{ author_name }}">
-<meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
+{% comment %}
+  SEO / social metadata. The site name Google shows above result titles comes from the home
+  page's WebSite structured data (name + alternateName) and og:site_name, so both use
+  site.site_name. https://developers.google.com/search/docs/appearance/site-names
+{% endcomment %}
+{% assign site_name = site.site_name | default: site.title %}
+{% assign home_url = '/' | absolute_url %}
+{% assign page_abs_url = page.url | remove_first: 'index.html' | absolute_url %}
+
+{% comment %} Only real posts; blog index, year/tag/category archives and pagination stay WebPage. {% endcomment %}
+{% assign is_blog_post = false %}
+{% if page.collection == 'posts' %}
+  {% assign is_blog_post = true %}
+{% endif %}
+
+{% if page.url == '/' or page.title == blank or page.title == 'blank' %}
+  {% assign seo_title = title | strip %}
+{% else %}
+  {% assign seo_title = page.title | strip_html | strip %}
+{% endif %}
+
+{% if page.description %}
+  {% assign seo_description = page.description | strip_html | normalize_whitespace | strip %}
+{% elsif is_blog_post and page.excerpt %}
+  {% assign seo_description = page.excerpt | strip_html | normalize_whitespace | strip %}
+{% else %}
+  {% assign seo_description = site.description | strip_html | normalize_whitespace | strip %}
+{% endif %}
+{% comment %} The excerpt is rendered HTML: turn its entities back into characters so they are escaped exactly once below. {% endcomment %}
+{% assign seo_description = seo_description
+  | replace: '&amp;', '&' | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&quot;', '"'
+  | replace: '&#39;', "'" | replace: '&#8217;', '’' | replace: '&rsquo;', '’' | replace: '&lsquo;', '‘'
+  | replace: '&ldquo;', '“' | replace: '&rdquo;', '”' | replace: '&hellip;', '…' | replace: '&ndash;', '–'
+  | replace: '&mdash;', '—' | replace: '&nbsp;', ' '
+  | truncate: 200
+%}
+
+{% comment %} Blog posts keep their photos in front matter `images:` (a list); the first one becomes the preview image. {% endcomment %}
+{% assign post_images = '' | split: '' %}
+{% if is_blog_post and page.images %}
+  {% for img in page.images %}
+    {% if img contains '/' %}
+      {% assign img_url = img | strip | absolute_url %}
+      {% assign post_images = post_images | push: img_url %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% assign seo_image = page.og_image | default: post_images.first | default: site.og_image %}
+{% if seo_image and seo_image contains '://' %}
+  {% assign seo_image_url = seo_image %}
+{% elsif seo_image %}
+  {% assign seo_image_url = seo_image | absolute_url %}
+{% endif %}
+
+<meta name="author" content="{{ site_name }}">
+<meta name="description" content="{{ seo_description | escape }}">
 {% if page.keywords or site.keywords %}
   <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}{{ site.keywords }}{% endif %}">
 {% endif %}
 
-{% assign is_blog_post = false %}
-{% if page.url != '/blog/index.html' and page.url contains '/blog/' %}
-  {% unless page.url contains '/tag/' or page.url contains '/category/' %}
-    {% assign is_blog_post = true %}
-  {% endunless %}
-{% endif %}
-
 {% if site.serve_og_meta %}
   <!-- OpenGraph -->
-  <meta property="og:site_name" content="{{ title }}">
+  <meta property="og:site_name" content="{{ site_name }}">
   <meta property="og:type" content="{% if is_blog_post %}article{% else %}website{% endif %}">
-  <meta property="og:title" content="{% if page.title %}{{ title }} | {{ page.title }}{% else %}{{ title }}{% endif %}">
-  <meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url | remove_first: 'index.html' }}">
-  <meta property="og:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or site.og_image %}
-    <meta property="og:image" content="{% if page.og_image %}{{ page.og_image }}{% else %}{{ site.og_image }}{% endif %}">
+  <meta property="og:title" content="{{ seo_title | escape }}">
+  <meta property="og:url" content="{{ page_abs_url }}">
+  <meta property="og:description" content="{{ seo_description | escape }}">
+  {% if seo_image_url %}
+    <meta property="og:image" content="{{ seo_image_url }}">
   {% endif %}
   <meta property="og:locale" content="{{ site.lang }}">
 
   <!-- Twitter card -->
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{% if page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
-  <meta name="twitter:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or site.og_image %}
-    <meta name="twitter:image" content="{% if page.og_image %}{{ page.og_image }}{% else %}{{ site.og_image }}{% endif %}">
+  <meta name="twitter:title" content="{{ seo_title | escape }}">
+  <meta name="twitter:description" content="{{ seo_description | escape }}">
+  {% if seo_image_url %}
+    <meta name="twitter:image" content="{{ seo_image_url }}">
   {% endif %}
   {% if site.x_username %}
     <meta name="twitter:site" content="@{{ site.x_username }}">
@@ -80,172 +127,92 @@
 {% endif %}
 
 {% if site.serve_schema_org %}
-  <!-- Schema.org -->
-  {% comment %} Social links generator for "sameAs schema" {% endcomment %}
-  {% assign sameaslinks = '' | split: ',' %}
-  {% for social in site.data.socials %}
-    {% case social[0] %}
-      {% when 'acm_id' %}
-        {% capture link %}https://dl.acm.org/profile/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'arxiv_id' %}
-        {% capture link %}https://arxiv.org/a/{{ social[1] }}.html{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'blogger_url' %}
-        {% capture link %}{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'bluesky_url' %}
-        {% capture link %}{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'dblp_url' %}
-        {% capture link %}{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'discord_id' %}
-        {% capture link %}https://discord.com/users/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'email' %}
-        {% comment %}
-          {% capture link %}mailto:{{ social[1] | encode_email }}{% endcapture %}
-          {% assign sameaslinks = sameaslinks | push: link %}
-        {% endcomment %}
-      {% when 'facebook_id' %}
-        {% capture link %}https://facebook.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'flickr_id' %}
-        {% capture link %}https://www.flickr.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'github_username' %}
-        {% capture link %}https://github.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'gitlab_username' %}
-        {% capture link %}https://gitlab.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'hal_id' %}
-        {% capture link %}https://cv.hal.science/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'ieee_id' %}
-        {% capture link %}https://ieeexplore.ieee.org/author/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'inspirehep_id' %}
-        {% capture link %}https://inspirehep.net/authors/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'instagram_id' %}
-        {% capture link %}https://instagram.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'kaggle_id' %}
-        {% capture link %}https://www.kaggle.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'keybase_username' %}
-        {% capture link %}https://keybase.io/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'lastfm_id' %}
-        {% capture link %}https://www.last.fm/user/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'lattes_id' %}
-        {% capture link %}http://lattes.cnpq.br/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'leetcode_id' %}
-        {% capture link %}https://leetcode.com/u/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'linkedin_username' %}
-        {% capture link %}https://www.linkedin.com/in/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'mastodon_username' %}
-        {% capture link %}https://{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'medium_username' %}
-        {% capture link %}https://medium.com/@{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'orcid_id' %}
-        {% capture link %}https://orcid.org/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'osf_id' %}
-        {% capture link %}https://osf.io/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'pinterest_id' %}
-        {% capture link %}https://www.pinterest.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'publons_id' %}
-        {% capture link %}https://publons.com/a/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'quora_username' %}
-        {% capture link %}https://www.quora.com/profile/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'research_gate_profile' %}
-        {% capture link %}https://www.researchgate.net/profile/{{ social[1] }}/{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'rss_icon' %}
-        {% comment %}
-          {% capture link %}{{ site.baseurl }}/feed.xml{% endcapture %}
-          {% assign sameaslinks = sameaslinks | push: link %}
-        {% endcomment %}
-      {% when 'scholar_userid' %}
-        {% capture link %}https://scholar.google.com/citations?user={{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'scopus_id' %}
-        {% capture link %}https://www.scopus.com/authid/detail.uri?authorId={{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'semanticscholar_id' %}
-        {% capture link %}https://www.semanticscholar.org/author/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'spotify_id' %}
-        {% capture link %}https://open.spotify.com/user/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'stackoverflow_id' %}
-        {% capture link %}https://stackoverflow.com/users/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'strava_userid' %}
-        {% capture link %}https://www.strava.com/athletes/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'telegram_username' %}
-        {% capture link %}https://telegram.me/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'unsplash_id' %}
-        {% capture link %}https://unsplash.com/@{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'whatsapp_number' %}
-        {% capture link %}https://wa.me/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'wikidata_id' %}
-        {% capture link %}https://www.wikidata.org/wiki/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'wikipedia_id' %}
-        {% capture link %}https://wikipedia.org/wiki/User:{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'work_url' %}
-        {% capture link %}{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'x_username' %}
-        {% capture link %}https://twitter.com/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'youtube_id' %}
-        {% capture link %}https://youtube.com/@{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% when 'zotero_username' %}
-        {% capture link %}https://www.zotero.org/{{ social[1] }}{% endcapture %}
-        {% assign sameaslinks = sameaslinks | push: link %}
-      {% else %}
-        {% assign sameaslinks = sameaslinks | push: social[1].url %}
-    {% endcase %}
-  {% endfor %}
-
+  {% comment %}
+    Schema.org JSON-LD. Home page: WebSite (gives Google the site name) + the lab as a
+    ResearchOrganization. Blog posts: BlogPosting. Every other page: WebPage. Only the home page
+    declares itself a WebSite; inner pages point to it through isPartOf.
+  {% endcomment %}
+  {% capture website_ref %}{"@type": "WebSite", "@id": {{ home_url | append: '#website' | jsonify }}, "name": {{ site_name | jsonify }}, "url": {{ home_url | jsonify }}}{% endcapture %}
+  {% capture org_ref %}{"@type": "ResearchOrganization", "@id": {{ home_url | append: '#organization' | jsonify }}, "name": {{ site.short_title | strip | jsonify }}, "url": {{ home_url | jsonify }}}{% endcapture %}
   <script type="application/ld+json">
+    {% if page.url == '/' %}
     {
-        "author":
+      "@context": "https://schema.org",
+      "@graph": [
         {
-            "@type": "Person",
-            "name": "{{ author_name }}"
+          "@type": "WebSite",
+          "@id": {{ home_url | append: '#website' | jsonify }},
+          "url": {{ home_url | jsonify }},
+          "name": {{ site_name | jsonify }},
+          "alternateName": {{ site.site_alternate_names | jsonify }},
+          "description": {{ site.description | strip | normalize_whitespace | jsonify }},
+          "inLanguage": {{ site.lang | jsonify }},
+          "publisher": {"@id": {{ home_url | append: '#organization' | jsonify }}}
         },
-        "url": "{{ page.url | prepend: site.baseurl | prepend: site.url }}",
-        "@type": "{% if is_blog_post %}BlogPosting{% else %}WebSite{% endif %}",
-        "description": "{% if page.description %}{{ page.description }}{% else if site.description %}{{ site.description }}{% endif %}",
-        "headline": "{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}",
-        {% if sameaslinks != blank %}
-        "sameAs": {{ sameaslinks | jsonify }},
-        {% endif %}
-        "name": "{% if is_blog_post %}{{ author_name }}{% else %}{{ site.title }}{% endif %}",
-        "alternateName": "{{ site.short_title }}",
-        "@context": "https://schema.org"
+        {
+          "@type": "ResearchOrganization",
+          "@id": {{ home_url | append: '#organization' | jsonify }},
+          "name": {{ site.short_title | strip | jsonify }},
+          "alternateName": {{ site_name | jsonify }},
+          "url": {{ home_url | jsonify }},
+          "logo": {{ '/assets/favicon/favicon-512.png' | absolute_url | jsonify }},
+          {% if seo_image_url %}"image": {{ seo_image_url | jsonify }},{% endif %}
+          "description": {{ site.description | strip | normalize_whitespace | jsonify }},
+          "address": {"@type": "PostalAddress", "addressLocality": "Seoul", "addressCountry": "KR"},
+          "parentOrganization": {
+            "@type": "CollegeOrUniversity",
+            "name": "Sookmyung Women's University",
+            "url": "https://www.sookmyung.ac.kr/",
+            "sameAs": "https://en.wikipedia.org/wiki/Sookmyung_Women%27s_University"
+          },
+          "member": {
+            "@type": "Person",
+            "name": "Seonghoon Jeong",
+            "jobTitle": "Assistant Professor",
+            "url": {{ '/people/' | absolute_url | jsonify }},
+            "sameAs": [
+              "https://orcid.org/0000-0001-5638-2851",
+              {% if site.data.socials.scholar_userid %}"https://scholar.google.com/citations?user={{ site.data.socials.scholar_userid }}",{% endif %}
+              {% if site.data.socials.github_username %}"https://github.com/{{ site.data.socials.github_username }}"{% endif %}
+            ]
+          },
+          "sameAs": ["https://github.com/snsec-net"]
+        }
+      ]
     }
+    {% elsif is_blog_post %}
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "@id": {{ page_abs_url | append: '#article' | jsonify }},
+      "mainEntityOfPage": {{ page_abs_url | jsonify }},
+      "url": {{ page_abs_url | jsonify }},
+      "headline": {{ seo_title | jsonify }},
+      "description": {{ seo_description | jsonify }},
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+      {% if post_images.size > 0 %}
+      "image": {{ post_images | jsonify }},
+      {% elsif seo_image_url %}
+      "image": {{ seo_image_url | jsonify }},
+      {% endif %}
+      "author": {{ org_ref }},
+      "publisher": {{ org_ref }},
+      "isPartOf": {{ website_ref }},
+      "inLanguage": {{ site.lang | jsonify }}
+    }
+    {% else %}
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": {{ page_abs_url | jsonify }},
+      "url": {{ page_abs_url | jsonify }},
+      "name": {{ seo_title | jsonify }},
+      "description": {{ seo_description | jsonify }},
+      "isPartOf": {{ website_ref }},
+      "publisher": {{ org_ref }},
+      "inLanguage": {{ site.lang | jsonify }}
+    }
+    {% endif %}
   </script>
 {% endif %}
