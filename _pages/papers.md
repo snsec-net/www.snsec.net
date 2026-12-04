@@ -2,7 +2,7 @@
 layout: page
 permalink: /papers/
 title: papers
-description: Publications by categories in reversed chronological order.
+description: Publications of SNSec Lab. by category, in reverse chronological order
 nav: false
 nav_order: 1
 ---

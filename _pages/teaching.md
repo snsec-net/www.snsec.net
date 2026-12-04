@@ -2,7 +2,7 @@
 layout: page
 permalink: /teaching/
 title: teaching
-description: Course information and teaching history
+description: Courses taught at Sookmyung Women's University and Korea University, with course reviews
 nav: true
 nav_order: 4
 ---

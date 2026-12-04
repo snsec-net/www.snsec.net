@@ -12,16 +12,17 @@ contact_note: >
   Sookmyung Women's University<br>
   Seoul, Republic of Korea
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  System and Network Security Lab. (SNSec Lab.) at Sookmyung Women's University, Seoul:
+  System and Network Security Lab. (SNSec Lab., 시스템 네트워크 보안 연구실) at Sookmyung Women's University, Seoul:
   data-driven research on intrusion detection, automotive security, and AI for cybersecurity.
 # Site name shown above the title in Google results ("Site name"). Google reads it from the
 # home page's WebSite structured data (_includes/metadata.liquid) and og:site_name; it avoids
 # generic names, so the short unique name goes first. https://developers.google.com/search/docs/appearance/site-names
 site_name: SNSec Lab.
-site_alternate_names: ["System and Network Security Lab.", "SNSec Lab", "SNSec"]
+site_alternate_names: ["System and Network Security Lab.", "시스템 네트워크 보안 연구실", "SNSec Lab", "SNSec"]
+title_ko: 시스템 네트워크 보안 연구실 # official Korean name; added to the home page <title> for Korean queries (Naver, Google)
 footer_text: >
   seonghoon [at] sookmyung.ac.kr | Office: 새힘관 512 | Lab: 명신관 508A | Tel: +82-2-710-9427
-keywords: security, ai, research, sookmyung # add your own keywords or leave empty
+keywords: SNSec Lab, System and Network Security Lab, intrusion detection, automotive security, AI security, Sookmyung Women's University, 시스템 네트워크 보안 연구실, 숙명여자대학교, 숙명여대, 인공지능공학부, 보안 연구실 # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: # unused: the favicon is /favicon.ico + /assets/favicon/ (see _includes/head.liquid); Google Search ignores data: URI emoji icons
 
@@ -72,7 +73,7 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
 serve_schema_org: true # Include Schema.org in the HTML head
-og_image: assets/img/prof_pic.jpg # The site-wide (default for all links) Open Graph preview image
+og_image: assets/og/snsec-lab-members-2026.jpg # The site-wide (default for all links) Open Graph preview image (1200x630 crop of the about-page photo)
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -88,6 +89,7 @@ openpanel_analytics: # your Openpanel analytics client ID (format: XXXXXXXX-XXXX
 # For Google Search Console, see https://support.google.com/webmasters/answer/9008080?hl=en#meta_tag_verification&zippy=%2Chtml-tag
 google_site_verification: # your google-site-verification ID (Google Search Console)
 bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
+naver_site_verification: 4c676beae89b48e0e3e60c5354a981d941c0469b # Naver Search Advisor HTML-tag verification code (emitted by _includes/metadata.liquid when set)
 
 # -----------------------------------------------------------------------------
 # Blog

@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Division of Artificial Intelligence Engineering, <a href='https://www.sookmyung.ac.kr'>Sookmyung Women's University</a>
+subtitle: Division of Artificial Intelligence Engineering, <a href='https://www.sookmyung.ac.kr'>Sookmyung Women's University</a><br>숙명여자대학교 인공지능공학부 시스템 네트워크 보안 연구실
 
 profile:
   align: right

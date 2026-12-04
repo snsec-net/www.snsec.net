@@ -2,7 +2,7 @@
 layout: page
 permalink: /dashboard/
 title: dashboard
-description: Schedule and activity overview
+description: GPU cluster status, lab schedule, and GitHub activity
 nav: true
 nav_order: 8
 ---

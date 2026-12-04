@@ -16,6 +16,10 @@
 
 {% capture author_name %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{% endcapture %}
 
+{% if site.naver_site_verification %}
+  <meta name="naver-site-verification" content="{{ site.naver_site_verification }}">
+{% endif %}
+
 <!-- Standard metadata -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -23,24 +27,34 @@
 {% if page.robots %}
   <meta name="robots" content="{{ page.robots }}">
 {% endif %}
-<title>
-  {% if site.title == 'blank' %}
-    {% capture title %}{{ author_name }}{% endcapture %}
-  {% else %}
-    {% capture title %}{{ site.title }}{% endcapture %}
-  {% endif %}
-  {% if page.url == '/blog/index.html' %}
-    {{ page.title }} | {{ title }}
-  {% elsif page.title != 'blank' and page.url != '/' %}
-    {% if page.title == null or page.title == '' %}
-      {{ page.date | date: '%Y' }} | {{ title }}
-    {% else %}
-      {{ page.title }} | {{ title }}
-    {% endif %}
-  {% else %}
-    {{ title }}
-  {% endif %}
-</title>
+{% comment %}
+  Titles: home = full English name + official Korean name; other pages = "Page | SNSec Lab."
+  (al-folio page titles are lowercase nav labels, so the first letter is capitalised here).
+{% endcomment %}
+{% if site.title == 'blank' %}
+  {% capture title %}{{ author_name }}{% endcapture %}
+{% else %}
+  {% capture title %}{{ site.title }}{% endcapture %}
+{% endif %}
+{% assign site_name = site.site_name | default: site.title %}
+{% assign raw_page_title = page.title | strip_html | strip %}
+{% if raw_page_title == '' or raw_page_title == 'blank' %}
+  {% assign raw_page_title = nil %}
+{% endif %}
+{% if raw_page_title == nil and page.url != '/' and page.date %}
+  {% assign raw_page_title = page.date | date: '%Y' %}
+{% endif %}
+{% if raw_page_title %}
+  {% assign first_char = raw_page_title | slice: 0 | upcase %}
+  {% assign rest_chars = raw_page_title | slice: 1, raw_page_title.size %}
+  {% assign page_title_cap = first_char | append: rest_chars %}
+{% endif %}
+{% if page.url == '/' or raw_page_title == nil %}
+  {% capture full_title %}{{ title }}{% if site.title_ko %} | {{ site.title_ko }}{% endif %}{% endcapture %}
+{% else %}
+  {% capture full_title %}{{ page_title_cap }} | {{ site_name }}{% endcapture %}
+{% endif %}
+<title>{{ full_title | strip }}</title>
 {% comment %}
   SEO / social metadata. The site name Google shows above result titles comes from the home
   page's WebSite structured data (name + alternateName) and og:site_name, so both use
@@ -56,16 +70,18 @@
   {% assign is_blog_post = true %}
 {% endif %}
 
-{% if page.url == '/' or page.title == blank or page.title == 'blank' %}
+{% if page.url == '/' or raw_page_title == nil %}
   {% assign seo_title = title | strip %}
 {% else %}
-  {% assign seo_title = page.title | strip_html | strip %}
+  {% assign seo_title = page_title_cap %}
 {% endif %}
 
 {% if page.description %}
   {% assign seo_description = page.description | strip_html | normalize_whitespace | strip %}
 {% elsif is_blog_post and page.excerpt %}
   {% assign seo_description = page.excerpt | strip_html | normalize_whitespace | strip %}
+{% elsif page.collection == 'news' and page.content %}
+  {% assign seo_description = page.content | strip_html | normalize_whitespace | strip %}
 {% else %}
   {% assign seo_description = site.description | strip_html | normalize_whitespace | strip %}
 {% endif %}
@@ -114,7 +130,7 @@
   <meta property="og:locale" content="{{ site.lang }}">
 
   <!-- Twitter card -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ seo_title | escape }}">
   <meta name="twitter:description" content="{{ seo_description | escape }}">
   {% if seo_image_url %}
@@ -153,21 +169,29 @@
           "@type": "ResearchOrganization",
           "@id": {{ home_url | append: '#organization' | jsonify }},
           "name": {{ site.short_title | strip | jsonify }},
-          "alternateName": {{ site_name | jsonify }},
+          "alternateName": [{{ site_name | jsonify }}{% if site.title_ko %}, {{ site.title_ko | jsonify }}{% endif %}],
           "url": {{ home_url | jsonify }},
           "logo": {{ '/assets/favicon/favicon-512.png' | absolute_url | jsonify }},
           {% if seo_image_url %}"image": {{ seo_image_url | jsonify }},{% endif %}
           "description": {{ site.description | strip | normalize_whitespace | jsonify }},
           "address": {"@type": "PostalAddress", "addressLocality": "Seoul", "addressCountry": "KR"},
           "parentOrganization": {
-            "@type": "CollegeOrUniversity",
-            "name": "Sookmyung Women's University",
-            "url": "https://www.sookmyung.ac.kr/",
-            "sameAs": "https://en.wikipedia.org/wiki/Sookmyung_Women%27s_University"
+            "@type": "Organization",
+            "name": "Division of Artificial Intelligence Engineering",
+            "alternateName": "인공지능공학부",
+            "url": "https://aie.sookmyung.ac.kr/",
+            "parentOrganization": {
+              "@type": "CollegeOrUniversity",
+              "name": "Sookmyung Women's University",
+              "alternateName": "숙명여자대학교",
+              "url": "https://www.sookmyung.ac.kr/",
+              "sameAs": "https://en.wikipedia.org/wiki/Sookmyung_Women%27s_University"
+            }
           },
           "member": {
             "@type": "Person",
             "name": "Seonghoon Jeong",
+            "alternateName": "정성훈",
             "jobTitle": "Assistant Professor",
             "url": {{ '/people/' | absolute_url | jsonify }},
             "sameAs": [

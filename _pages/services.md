@@ -2,7 +2,7 @@
 layout: page
 permalink: /professional_services/
 title: services
-description: My external academic activities
+description: Academic service of Prof. Seonghoon Jeong, including international standards, program committees, and invited talks
 nav: true
 nav_order: 6
 ---

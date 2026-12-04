@@ -2,6 +2,7 @@
 layout: default
 permalink: /blog/
 title: blog
+description: Blog of SNSec Lab. on conference trips, paper submissions, seminars, and lab life
 nav: true
 nav_order: 7
 pagination:

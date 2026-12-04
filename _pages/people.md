@@ -2,7 +2,7 @@
 layout: profiles
 permalink: /people/
 title: people
-description: members of the SNSec Lab.
+description: Members of SNSec Lab.
 nav: true
 nav_order: 1
 

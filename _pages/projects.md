@@ -2,7 +2,7 @@
 layout: page
 permalink: /projects/
 title: projects
-description: Research projects and grants
+description: Research projects and grants of SNSec Lab.
 nav: true
 nav_order: 5
 ---
