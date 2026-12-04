@@ -46,5 +46,5 @@ AERO is the first unsupervised IDS for automotive Ethernet. AERO is carefully de
 </script>
 
 See more on my
-[publications](./publications.html) page and
+[publications](/papers/) page and
 [Google Scholar profile](https://scholar.google.com/citations?user=9SOKjp4AAAAJ).
