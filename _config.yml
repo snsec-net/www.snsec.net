@@ -18,7 +18,7 @@ description: > # the ">" symbol means to ignore newlines until "footer_text:"
 # home page's WebSite structured data (_includes/metadata.liquid) and og:site_name; it avoids
 # generic names, so the short unique name goes first. https://developers.google.com/search/docs/appearance/site-names
 site_name: SNSec Lab.
-site_alternate_names: ["System and Network Security Lab.", "시스템 네트워크 보안 연구실", "SNSec Lab", "SNSec"]
+site_alternate_names: ["SNSec Lab", "System and Network Security Lab.", "시스템 네트워크 보안 연구실"] # no bare "SNSec": Google picked it on 2026-12-05
 title_ko: 시스템 네트워크 보안 연구실 # official Korean name; added to the home page <title> for Korean queries (Naver, Google)
 footer_text: >
   seonghoon [at] sookmyung.ac.kr | Office: 새힘관 512 | Lab: 명신관 508A | Tel: +82-2-710-9427
