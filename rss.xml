@@ -5,24 +5,24 @@ sitemap: false
 ---
 {%- comment -%}
   RSS 2.0 feed for Naver Search Advisor, which rejects jekyll-feed's Atom /feed.xml.
-  Blog posts and news items, newest first, full text with absolute links (Naver asks for the
-  whole body with image links, all on the verified domain).
+  Blog posts and news items, newest first, full text with absolute links. Naver requires every
+  URL in the feed to be on the verified domain, so links to other sites are unwrapped to plain
+  text and the Atom namespace is left out.
 {%- endcomment -%}
 {%- assign base = site.url | append: site.baseurl -%}
 {%- assign items = site.posts | concat: site.news | sort: 'date' | reverse -%}
 {%- assign src_abs = 'src="' | append: base | append: '/' -%}
 {%- assign href_abs = 'href="' | append: base | append: '/' -%}
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0">
   <channel>
     <title>{{ site.title | xml_escape }}</title>
     <link>{{ '/' | absolute_url }}</link>
     <description>{{ site.description | strip | normalize_whitespace | xml_escape }}</description>
     <language>{{ site.lang }}</language>
     <lastBuildDate>{{ site.time | date_to_rfc822 }}</lastBuildDate>
-    <atom:link href="{{ '/rss.xml' | absolute_url }}" rel="self" type="application/rss+xml"/>
     {%- for item in items limit: 40 %}
-    {%- assign body = item.content | regex_replace: '<script[\s\S]*?</script>', '' | replace: 'src="//', 'src="https://' | replace: 'href="//', 'href="https://' | replace: 'src="/', src_abs | replace: 'href="/', href_abs | replace: ']]>', ']]&gt;' %}
+    {%- assign body = item.content | regex_replace: '<script[\s\S]*?</script>', '' | replace: 'src="//', 'src="https://' | replace: 'href="//', 'href="https://' | replace: 'src="/', src_abs | replace: 'href="/', href_abs | regex_replace: '<a\s[^>]*href="(?!https://www\.snsec\.net/)[^"]*"[^>]*>([\s\S]*?)</a>', '\1' | regex_replace: '\sdata-href="https?://(?!www\.snsec\.net/)[^"]*"', '' | replace: ']]>', ']]&gt;' %}
     <item>
       <title>{{ item.title | strip_html | xml_escape }}</title>
       <link>{{ item.url | absolute_url }}</link>
