@@ -9,7 +9,7 @@ nav_order: 4
 
 ## Instructor
 ### Sookmyung Women's University
-- [21105541-001: Data-Driven Security (Graduate School), Spring 2027](/teaching/21105541-001-DDS-Spring27/)
+- [21105541-001: Data-Driven Security (Graduate School), Spring 2027](/teaching/21105541-001-Spring27/)
 - 21102524-003: Introduction to Computer Programming, Spring 2027
 - Basic Hacking Practice, Fall 2026
 - 21105590-001: System Security, Fall 2026
