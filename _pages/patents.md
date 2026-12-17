@@ -7,7 +7,7 @@ nav: false
 nav_order: 2
 ---
 
-**Summary.** I have a total of 11 distinct patent items, with 7 patents registered in Korea, 5 in the US, 2 in China, and 1 in Europe; further applications are pending in Korea, the US, Germany, China, and Europe.
+**Summary.** I have a total of 12 distinct patent items, with 7 patents registered in Korea, 5 in the US, 2 in China, and 1 in Europe; further applications are pending in Korea, the US, Germany, China, and Europe.
 
 Apparatus and Method for Detecting Vehicle Intrusion
 - Korea, **Reg. No. 10-1853676**, Apr 2018
@@ -60,3 +60,7 @@ Intrusion Detection Method and Apparatus
 Method and Apparatus for Detecting Domain Generation Algorithm
 - **Inventors:** Seonghoon Jeong, Chaeyoung Lee, Chaeri Jung
 - Korea, App. No. 10-2026-0092483, May 2026
+
+Method for Explainable Intrusion Detection in Automotive Ethernet Using Surprisal of Packet Field Tokens and Apparatus Using the Same
+- **Inventors:** Seonghoon Jeong, Jisoo Kim
+- Korea, App. No. 10-2026-0264098, Dec 2026
